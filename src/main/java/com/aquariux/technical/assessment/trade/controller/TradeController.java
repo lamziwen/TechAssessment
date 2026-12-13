@@ -12,6 +12,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.math.BigDecimal;
+
+
 @RestController
 @RequestMapping("/api/trades")
 @Tag(name = "Trade", description = "Trading operations")
@@ -25,6 +28,26 @@ public class TradeController {
     @Operation(summary = "Execute trade", description = "Execute a buy or sell trade for cryptocurrency pairs")
     public ResponseEntity<TradeResponse> executeTrade(@RequestBody TradeRequest tradeRequest) {
         // TODO: How should a trading API endpoint behave?
+
+        // Check fields to ensure trade can be conducted
+        if (tradeRequest.getUserId() == null || tradeRequest.getUserId() <= 0) {
+            throw new IllegalArgumentException("User ID is required");
+        }
+
+        if (tradeRequest.getTradeType() == null) {
+            throw new IllegalArgumentException("Trade type is required");
+        }
+
+        if (tradeRequest.getPairName() == null || tradeRequest.getPairName().isBlank()) {
+            throw new IllegalArgumentException("Trading pair is required");
+        }
+
+        if (tradeRequest.getQuantity() == null || tradeRequest.getQuantity().compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("Quantity must be greater than zero");
+        }
+
+        // Can further improve but throwing better error message information .e.g bad request for insufficient balance
+        // Instead of only returning if 200
         return ResponseEntity.ok(tradeService.executeTrade(tradeRequest));
     }
 }
